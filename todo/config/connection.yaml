@@ -1,0 +1,187 @@
+---
+name: todo-network
+version: 1.0.0
+description: Hyperledger Fabric network configuration for Todo application with Org1 and Org2
+
+client:
+  organization: Org1
+  logging:
+    level: info
+  connection:
+    timeout:
+      peer:
+        endorser: 300s
+        eventHub: 300s
+        eventReg: 300s
+      orderer: 300s
+  cryptoconfig:
+    path: ${FABRIC_CFG_PATH}/crypto-config
+  tlsCerts:
+    systemCertPool: true
+    client:
+      keyfile:
+      certfile:
+
+organizations:
+  Org1:
+    mspid: Org1MSP
+    cryptoPath: peerOrganizations/org1.example.com/users/Admin@org1.example.com/msp
+    peers:
+      - peer0.org1.example.com
+      - peer1.org1.example.com
+    certificateAuthorities:
+      - ca.org1.example.com
+    adminPrivateKey:
+      path: wallet/admin/admin_sk
+    signedCert:
+      path: wallet/admin/admin_cert.pem
+
+  Org2:
+    mspid: Org2MSP
+    cryptoPath: peerOrganizations/org2.example.com/users/Admin@org2.example.com/msp
+    peers:
+      - peer0.org2.example.com
+      - peer1.org2.example.com
+    certificateAuthorities:
+      - ca.org2.example.com
+
+  OrdererOrg:
+    mspid: OrdererMSP
+    cryptoPath: ordererOrganizations/example.com/users/Admin@example.com/msp
+
+peers:
+  peer0.org1.example.com:
+    url: grpcs://localhost:7051
+    tlsCACerts:
+      path: config/crypto-config/peerOrganizations/org1.example.com/tlsca/tlsca.org1.example.com-cert.pem
+    grpcOptions:
+      ssl-target-name-override: peer0.org1.example.com
+      hostnameOverride: peer0.org1.example.com
+      grpc.NetDialTimeout: 15s
+      grpc.keepaliveTime: 30s
+      grpc.keepaliveTimeout: 10s
+
+  peer1.org1.example.com:
+    url: grpcs://localhost:7053
+    tlsCACerts:
+      path: config/crypto-config/peerOrganizations/org1.example.com/tlsca/tlsca.org1.example.com-cert.pem
+    grpcOptions:
+      ssl-target-name-override: peer1.org1.example.com
+      hostnameOverride: peer1.org1.example.com
+      grpc.NetDialTimeout: 15s
+      grpc.keepaliveTime: 30s
+      grpc.keepaliveTimeout: 10s
+
+  peer0.org2.example.com:
+    url: grpcs://localhost:9051
+    tlsCACerts:
+      path: config/crypto-config/peerOrganizations/org2.example.com/tlsca/tlsca.org2.example.com-cert.pem
+    grpcOptions:
+      ssl-target-name-override: peer0.org2.example.com
+      hostnameOverride: peer0.org2.example.com
+      grpc.NetDialTimeout: 15s
+      grpc.keepaliveTime: 30s
+      grpc.keepaliveTimeout: 10s
+
+  peer1.org2.example.com:
+    url: grpcs://localhost:9053
+    tlsCACerts:
+      path: config/crypto-config/peerOrganizations/org2.example.com/tlsca/tlsca.org2.example.com-cert.pem
+    grpcOptions:
+      ssl-target-name-override: peer1.org2.example.com
+      hostnameOverride: peer1.org2.example.com
+      grpc.NetDialTimeout: 15s
+      grpc.keepaliveTime: 30s
+      grpc.keepaliveTimeout: 10s
+
+certificateAuthorities:
+  ca.org1.example.com:
+    url: https://localhost:7054
+    caName: ca-org1
+    tlsCACerts:
+      path: config/crypto-config/peerOrganizations/org1.example.com/ca/ca.org1.example.com-cert.pem
+      client:
+        keyfile:
+        certfile:
+    httpOptions:
+      verify: false
+    registrar:
+      enrollId: admin
+      enrollSecret: adminpw
+
+  ca.org2.example.com:
+    url: https://localhost:8054
+    caName: ca-org2
+    tlsCACerts:
+      path: config/crypto-config/peerOrganizations/org2.example.com/ca/ca.org2.example.com-cert.pem
+      client:
+        keyfile:
+        certfile:
+    httpOptions:
+      verify: false
+    registrar:
+      enrollId: admin
+      enrollSecret: adminpw
+
+orderers:
+  orderer.example.com:
+    url: grpcs://localhost:7050
+    tlsCACerts:
+      path: config/crypto-config/ordererOrganizations/example.com/tlsca/tlsca.example.com-cert.pem
+    grpcOptions:
+      ssl-target-name-override: orderer.example.com
+      hostnameOverride: orderer.example.com
+      grpc.NetDialTimeout: 15s
+      grpc.keepaliveTime: 30s
+      grpc.keepaliveTimeout: 10s
+
+  orderer2.example.com:
+    url: grpcs://localhost:7052
+    tlsCACerts:
+      path: config/crypto-config/ordererOrganizations/example.com/tlsca/tlsca.example.com-cert.pem
+    grpcOptions:
+      ssl-target-name-override: orderer2.example.com
+      hostnameOverride: orderer2.example.com
+
+  orderer3.example.com:
+    url: grpcs://localhost:7054
+    tlsCACerts:
+      path: config/crypto-config/ordererOrganizations/example.com/tlsca/tlsca.example.com-cert.pem
+    grpcOptions:
+      ssl-target-name-override: orderer3.example.com
+      hostnameOverride: orderer3.example.com
+
+channels:
+  mychannel:
+    orderers:
+      - orderer.example.com
+    peers:
+      peer0.org1.example.com:
+        endorsingPeer: true
+        chaincodeQuery: true
+        ledgerQuery: true
+        eventSource: true
+      peer1.org1.example.com:
+        endorsingPeer: true
+        chaincodeQuery: true
+        ledgerQuery: true
+        eventSource: true
+      peer0.org2.example.com:
+        endorsingPeer: true
+        chaincodeQuery: true
+        ledgerQuery: false
+        eventSource: false
+    chaincodes:
+      - name: TodoChaincode
+        version: 1.0.0
+      - name: qscc
+        version: 1.0.0
+
+eventHubs:
+  peer0.org1.example.com:
+    url: grpcs://localhost:7053
+    tlsCACerts:
+      path: config/crypto-config/peerOrganizations/org1.example.com/tlsca/tlsca.org1.example.com-cert.pem
+    grpcOptions:
+      ssl-target-name-override: peer0.org1.example.com
+      hostnameOverride: peer0.org1.example.com
